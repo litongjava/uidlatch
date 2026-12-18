@@ -2,7 +2,7 @@
 
 **Would a delayed score still go to the miner that did the work?** UIDLatch is an offline regression check for Bittensor validators. It follows each scored UID (a slot in the subnet roster) from dispatch to scoring, looking for a change of hotkey or registration block, or a missing slot. It reports the first observed mismatch. It never updates weights, signs a transaction or needs a node.
 
-[56-second walkthrough](docs/walkthrough.mp4) · [English captions](docs/walkthrough.vtt) · [One-page pitch](docs/uidlatch-pitch.pdf) · [Integration guide](uidlatch/README.md) · [Scale test](uidlatch-scale/README.md)
+[Narrated walkthrough (1:10)](docs/walkthrough.mp4) · [English captions](docs/walkthrough.vtt) · [One-page pitch](docs/uidlatch-pitch.pdf) · [Integration guide](uidlatch/README.md) · [Scale test](uidlatch-scale/README.md)
 
 ## Reproduce the decision
 
@@ -35,4 +35,4 @@ In a [synthetic comparison](uidlatch-scale/README.md) of 131,072 delayed and sam
 
 ## Project history
 
-Built for the 2026 Bittensor Global Hackathon, Track 2. Development began December 16, 2026, before registration. AI tools assisted with implementation, testing, writing and demo production. The optional SDK is installed separately. See [references and scope](uidlatch/README.md#project-history-and-license) and [MIT license](LICENSE).
+Built for the 2026 Bittensor Global Hackathon, Track 2. Development began December 16, 2026, before registration. AI tools assisted with implementation, testing, writing and demo production. The English narration was synthesized with an authorized custom voice. The optional SDK is installed separately. See [references and scope](uidlatch/README.md#project-history-and-license) and [MIT license](LICENSE).

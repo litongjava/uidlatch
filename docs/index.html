@@ -77,7 +77,7 @@
       <small>Bittensor / Validator testing</small>
       <h1 id="title">Same hotkey.<br><span>New registration.</span></h1>
       <p>A validator sends work to B. Eight blocks later, B is back in the same slot. Should B get the score? UIDLatch checks who held the slot in every recorded snapshot.</p>
-      <div class="actions"><a class="cta" href="replay.html">Try the replay →</a><a href="#demo">Watch 56s demo</a></div>
+      <div class="actions"><a class="cta" href="replay.html">Try the replay →</a><a href="#demo">Watch demo (1:10)</a></div>
     </div>
     <figure>
       <div class="row"><small>Synthetic replay</small><b>UID 1 · Score 0.9</b></div>
@@ -89,8 +89,10 @@
   </section>
   <section id="demo" class="details" aria-labelledby="guide">
     <div>
-      <video aria-label="UIDLatch walkthrough with English captions, no audio" controls playsinline preload="none" poster="poster.jpg" src="walkthrough.mp4"></video>
-      <div class="links"><a href="walkthrough.mp4" download>Silent video (MP4)</a><a href="walkthrough.vtt" download>English captions (VTT)</a></div>
+      <video aria-label="UIDLatch walkthrough with English narration and captions" controls playsinline preload="metadata" poster="poster.jpg" src="walkthrough.mp4?v=41af7b9a">
+        <track kind="captions" srclang="en" label="English" src="walkthrough.vtt?v=6b260ff7">
+      </video>
+      <div class="links"><a href="walkthrough.mp4?v=41af7b9a" download>Narrated video (MP4)</a><a href="walkthrough.vtt?v=6b260ff7" download>English captions (VTT)</a></div>
     </div>
     <div>
       <small>Python 3.11+ / No dependencies</small>
