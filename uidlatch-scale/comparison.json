@@ -1,0 +1,23 @@
+{
+  "churn": {
+    "checked": 131072,
+    "final_key": 13083,
+    "final_pair": 45035,
+    "first_mismatch_before_apply": 44189,
+    "full_history": 45035
+  },
+  "small": {
+    "checked": 2048,
+    "final_key": 189,
+    "final_pair": 623,
+    "first_mismatch_before_apply": 599,
+    "full_history": 623
+  },
+  "stable": {
+    "checked": 131072,
+    "final_key": 0,
+    "final_pair": 0,
+    "first_mismatch_before_apply": 0,
+    "full_history": 0
+  }
+}

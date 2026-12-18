@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>UIDLatch · Replay delayed Bittensor scores</title>
+<meta name="description" content="Catch a miner change between dispatch and scoring. Try a synthetic validator replay or run UIDLatch offline in Python.">
+<link rel="icon" href="logo.png">
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; font:16px/1.55 system-ui,sans-serif; background:#f5f7fb; color:#172941 }
+  h1,h2,p,figure { margin:0 }
+  a { color:inherit; text-underline-offset:.25em; text-decoration-thickness:1px }
+  a:hover { text-decoration-thickness:2px }
+  a:focus-visible,video:focus-visible { outline:3px solid #ec8338; outline-offset:5px }
+  main,header,footer { width:min(1110px,91%); margin:auto }
+  header,footer,.row,.actions,.slot { display:flex; align-items:center; justify-content:space-between; gap:16px }
+  header { padding:20px 0; border-bottom:1px solid #d4deec; font-weight:650 }
+  .brand { display:flex; align-items:center; gap:10px; font-size:22px; letter-spacing:-.6px }
+  nav,.links { display:flex; flex-wrap:wrap; gap:16px; font-size:14px }
+  nav a { text-decoration:none; color:#425776 }
+  nav a:hover { text-decoration:underline }
+  .hero,.details { display:grid; grid-template-columns:1.08fr 1fr; align-items:center; gap:6%; padding-block:clamp(32px,5vw,72px) }
+  .hero { border-bottom:1px solid #d4deec }
+  small,code,.slot { font:600 13px/1.5 ui-monospace,monospace }
+  small { display:block; letter-spacing:.07em; text-transform:uppercase; color:#3554ac }
+  h1 { font-size:clamp(42px,5.3vw,68px); line-height:1.03; letter-spacing:-.055em; margin:16px 0 20px }
+  h1 span { color:#2b51c3 }
+  .hero p { max-width:46ch; font-size:18px }
+  p,footer { color:#495f7b }
+  .actions { justify-content:flex-start; flex-wrap:wrap; margin-top:30px; gap:18px; font-weight:650 }
+  .cta { padding:13px 20px; border-radius:9px; color:white; background:#2148c2; text-decoration:none }
+  .cta:hover { background:#153591 }
+  figure { padding:clamp(18px,2.7vw,36px); background:#12233c; border-radius:20px; color:white; box-shadow:0 18px 35px -23px #142c5d80 }
+  figure small { color:#adc7ff; font-size:12px }
+  .slot { background:#203858; padding:13px 18px; border-radius:10px; margin-top:10px; color:#c6d7f3; font-size:15px; border:1px solid #365477 }
+  .slot b { display:grid; place-items:center; background:#abc7ff; color:#142943; width:38px; height:38px; border-radius:50%; font-size:21px }
+  .slot span:first-child { width:36% }
+  .slot span:last-child { flex:1; text-align:right }
+  .change { border-color:#ffb47c; background:#302f3a; color:#ffcc9f }
+  .change b { background:#ffb47c }
+  .row { margin-bottom:21px; font-size:15px }
+  figcaption { margin-top:22px; color:#d5e2fb; font-size:15px }
+  figcaption strong { color:#ffb47c }
+  video { width:100%; display:block; background:#0e1d32; aspect-ratio:16/9; border-radius:14px }
+  h2 { font-size:clamp(27px,3vw,35px); letter-spacing:-.04em; margin:6px 0 12px; line-height:1.18 }
+  code { display:block; overflow-wrap:anywhere; background:#e6ecf6; border-left:3px solid #3554ac; padding:13px 16px; font-size:15px; margin:16px 0 }
+  .links { margin-top:14px; font-weight:650; color:#2045b0 }
+  footer { border-top:1px solid #d4deec; padding:20px 0 28px; font-size:13px; flex-wrap:wrap }
+  @media(max-width:850px) {
+    main,header,footer { width:min(550px,91%) }
+    .hero,.details { grid-template-columns:minmax(0,1fr); gap:30px }
+    h1 { font-size:clamp(37px,9vw,58px) }
+    .hero p { font-size:16px }
+    .actions { margin-top:22px; font-size:15px }
+  }
+  @media(max-width:490px) {
+    header,footer { gap:8px }
+    nav { gap:10px; font-size:13px }
+    .brand { font-size:19px; gap:7px }
+    .slot { font-size:12px; gap:4px; padding:10px 9px }
+    .slot b { width:30px; height:30px; font-size:17px }
+    .row { gap:5px; font-size:13px }
+    figure small { font-size:10px }
+    .actions { gap:14px }
+    .cta { padding:12px 14px }
+    code { font-size:14px }
+  }
+</style>
+<header>
+  <div class="brand"><img src="logo.png" alt="" width="36" height="36" style="border-radius:9px">UIDLatch</div>
+  <nav aria-label="Review materials"><a href="uidlatch-pitch.pdf">Pitch (PDF)</a><a href="uidlatch-source.zip" download>Source (ZIP)</a></nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <small>Bittensor / Validator testing</small>
+      <h1 id="title">Same hotkey.<br><span>New registration.</span></h1>
+      <p>A validator sends work to B. Eight blocks later, B is back in the same slot. Should B get the score? UIDLatch checks who held the slot in every recorded snapshot.</p>
+      <div class="actions"><a class="cta" href="replay.html">Try the replay →</a><a href="#demo">Watch 56s demo</a></div>
+    </div>
+    <figure>
+      <div class="row"><small>Synthetic replay</small><b>UID 1 · Score 0.9</b></div>
+      <div class="slot"><span>Send #100</span><b>B</b><span>Reg. #80</span></div>
+      <div class="slot change"><span>Check #103</span><b>D</b><span>Reg. #102</span></div>
+      <div class="slot"><span>Score #108</span><b>B</b><span>Reg. #105</span></div>
+      <figcaption><strong>Hold 0.9 for review.</strong> D took the slot between observations of B. Comparing only the first and last hotkeys would miss the change.</figcaption>
+    </figure>
+  </section>
+  <section id="demo" class="details" aria-labelledby="guide">
+    <div>
+      <video aria-label="UIDLatch walkthrough with English captions, no audio" controls playsinline preload="none" poster="poster.jpg" src="walkthrough.mp4"></video>
+      <div class="links"><a href="walkthrough.mp4" download>Silent video (MP4)</a><a href="walkthrough.vtt" download>English captions (VTT)</a></div>
+    </div>
+    <div>
+      <small>Python 3.11+ / No dependencies</small>
+      <h2 id="guide">Reproduce the decision</h2>
+      <p>Extract the <a href="uidlatch-source.zip" download>source ZIP</a>. Inside the <b>uidlatch</b> folder, run:</p>
+      <code>python3 -IB review.py</code>
+      <p>Expect <b>PASS</b> for four cases. The full trace flags two of four scores. Even without block 103, B’s new registration still triggers a hold. If the registration height is unknown, the checker returns no verdict.</p>
+    </div>
+  </section>
+</main>
+<footer><span>2026 Bittensor Global Hackathon · Track 2</span><span>Synthetic data only. No node, wallet or weight updates.</span></footer>
+</html>

@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+A Bittensor validator scores a reply eight blocks later. Who gets credit?
+
+00:00:05.000 --> 00:00:10.000
+A UID is a slot, not an identity. Follow slot 1 in this synthetic replay.
+
+00:00:10.000 --> 00:00:15.000
+At block 100, the validator sends work to B, registered at block 80.
+
+00:00:15.000 --> 00:00:20.000
+At block 108, B is back. A hotkey-only check would accept the score.
+
+00:00:20.000 --> 00:00:25.000
+But at block 103, the roster shows D in the same slot.
+
+00:00:25.000 --> 00:00:30.000
+B registered again at block 105. UIDLatch flags the score of 0.9 for review.
+
+00:00:30.000 --> 00:00:35.000
+The fast batch uses a single snapshot. UIDLatch keeps D’s score of 0.2.
+
+00:00:35.000 --> 00:00:40.000
+Slot 2 disappears, then returns with E instead of C. Both checks flag 0.8.
+
+00:00:40.000 --> 00:00:45.000
+Slot 0 keeps the same hotkey and registration. Its score of 0.4 passes.
+
+00:00:45.000 --> 00:00:50.000
+UIDLatch flags two of four scores. The hotkey-only check catches just one.
+
+00:00:50.000 --> 00:00:56.000
+Exit 1 calls for review. Rebuild this report locally without a node or wallet.

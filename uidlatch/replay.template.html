@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>UIDLatch · Score replay</title>
+<style>
+  :root { --ink:#172941; --muted:#53647a; --line:#dce3ec; --blue:#224ecf; --hold:#a33a14; --ok:#11674d }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); font:15px/1.5 system-ui,sans-serif; background:#f4f6fa; overflow-wrap:anywhere }
+  main,nav,footer { max-width:1140px; margin:auto; padding:0 24px }
+  header { background:var(--ink); color:white }
+  nav,.row,.brand { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+  nav { min-height:64px; padding-block:12px; color:#d7e2ff }
+  .brand { color:white; font-size:20px; font-weight:750; letter-spacing:-.6px }
+  h1,h2,h3,p { margin:0 }
+  h1 { font-size:clamp(27px,4vw,42px); letter-spacing:-.04em; line-height:1.15; margin-bottom:8px }
+  h2 { font-size:20px; letter-spacing:-.02em }
+  h3,.tag,small,#network { font:600 12px/1.45 ui-monospace,monospace; letter-spacing:.02em }
+  small,h3,p,footer { color:var(--muted) }
+  #summary { padding:32px 0 24px }
+  #summary p { font-size:17px }
+  #scope { display:inline-block; color:#334f91; background:#e1e9fe; padding:6px 12px; border-radius:6px }
+  .layout { display:grid; grid-template-columns:minmax(225px, .38fr) minmax(0,1fr); gap:20px; align-items:start }
+  aside,article { border:1px solid var(--line); background:white; padding:22px; border-radius:15px; box-shadow:0 3px 6px #182a4105; min-width:0 }
+  aside { padding:18px }
+  h3 { margin:18px 0 8px; display:flex; gap:8px; justify-content:space-between }
+  button { appearance:none; color:inherit; background:white; font:inherit; text-align:left; padding:9px 12px; border-radius:8px; border:1px solid var(--line); cursor:pointer }
+  button:hover:not(:disabled) { border-color:var(--blue) }
+  button:focus-visible { outline:3px solid #2464f2; outline-offset:2px }
+  button:disabled { cursor:default; color:#8391a2; background:#f8f9fb }
+  button[aria-pressed=true] { border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); background:#f0f5ff }
+  .score { width:100%; margin-bottom:5px; font-size:14px; gap:6px }
+  .score b { flex:1 }
+  .tag { padding:3px 8px; border-radius:5px; white-space:nowrap }
+  .good { color:var(--ok); background:#def6eb }
+  .bad { color:var(--hold); background:#ffeadf }
+  #batch { color:var(--blue) }
+  .comparison { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 24px }
+  .verdict { border:1px solid var(--line); border-radius:10px; padding:14px }
+  .verdict p { font-size:14px; margin-top:8px }
+  .verdict b { font-size:14px }
+  #track { --gap:12px; display:flex; gap:var(--gap); overflow-x:auto; padding:6px 4px 12px; margin:6px -4px 0; scrollbar-color:#8ca4d9 white }
+  .frame { flex:1 0 min(146px, (100% - 2 * var(--gap)) / 3); min-width:0; position:relative; padding:13px; text-align:center; font-variant-numeric:tabular-nums }
+  .frame strong { display:block; font:700 26px/1.2 ui-monospace,monospace; margin:8px 0 5px }
+  .frame small { display:block }
+  .frame .tag { display:inline-block; margin-top:12px; white-space:normal }
+  .plain { background:#e9eef5; color:#45546a }
+  #observation { background:#f1f5ff; border-left:3px solid var(--blue); padding:14px 16px; border-radius:0 8px 8px 0 }
+  #identity { display:block; margin:5px 0; font:600 14px/1.5 ui-monospace,monospace }
+  #controls { display:flex; gap:6px }
+  #controls button { padding:6px 12px; font-size:17px }
+  footer { margin:19px auto 36px; font-size:13px }
+  @media(max-width:780px) {
+    main,nav,footer { padding-inline:14px }
+    .layout { grid-template-columns:minmax(0,1fr); gap:14px }
+    article,aside { padding:15px }
+    #summary { padding:20px 0 14px }
+    #summary p { font-size:15px }
+    #groups { display:flex; overflow-x:auto; gap:16px; padding:4px }
+    .group { flex:1 0 max-content; max-width:100% }
+    h3 { margin-top:4px }
+    .score { gap:10px; justify-content:start; margin-bottom:4px }
+    .comparison { gap:7px; margin:12px 0 16px }
+    .verdict { padding:10px }
+    .verdict .row { gap:4px }
+    #track { --gap:6px }
+    .frame { padding:10px 4px }
+    .frame small,.frame .tag { font-size:11px }
+    .frame strong { font-size:21px }
+    .frame .tag { padding:3px 4px }
+  }
+  @media(max-width:430px) {
+    .frame small:first-child { max-width:9ch; margin:auto }
+    .verdict .row { flex-direction:column; align-items:flex-start }
+  }
+</style>
+<header><nav>
+  <div class="brand"><svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true">
+    <path d="M4 4v13a8 8 0 0 0 16 0V5" stroke="#a5bfff" stroke-width="5" fill="none"/>
+    <path d="M12 5v9a11 11 0 0 0 11 11h6" stroke="#fcad72" stroke-width="5" fill="none"/>
+  </svg> UIDLatch</div>
+  <span id="network"></span><small style="color:inherit">OFFLINE / SCORE REPLAY</small>
+</nav></header>
+<main>
+  <noscript>Enable JavaScript in this file to explore the locally computed verdicts.</noscript>
+  <div class="row" id="summary"><div><h1 id="headline"></h1><p id="missed"></p></div><small id="scope"></small></div>
+  <div class="layout">
+    <aside><h2>Scores by batch</h2><div id="groups"></div></aside>
+    <article aria-label="Score evidence">
+      <div class="row"><h2 id="selection"></h2><small id="batch"></small></div>
+      <div class="comparison">
+        <section class="verdict"><div class="row"><b>Final hotkey only</b><span id="baseline"></span></div><p id="endpoints"></p></section>
+        <section class="verdict"><div class="row"><b>UIDLatch</b><span id="verdict"></span></div><p id="reason"></p></section>
+      </div>
+      <div class="row"><b>Observed snapshots</b><div id="controls">
+        <button id="prev" aria-label="Previous snapshot">←</button>
+        <button id="next" aria-label="Next snapshot">→</button>
+      </div></div>
+      <div id="track" role="group" aria-label="Select a block"></div>
+      <section id="observation" aria-live="polite"><small id="position"></small><span id="identity"></span><p id="explain"></p></section>
+    </article>
+  </div>
+</main>
+<footer>Each UID is a subnet slot. Identity = hotkey + registration block. A hold flags a score for review, not a transfer.
+  Only recorded snapshots are compared. The first observed change may be later than the actual change. No node or wallet is used.</footer>
+<script type="application/json" id="replay"><!--REPLAY_DATA--></script>
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const data = JSON.parse(byId('replay').textContent);
+  const {frames, checked, quarantined, missed_by_endpoint_hotkey_check: missed} = data;
+  const block = i => '#' + frames[i].block;
+  const el = (tag, text, cls = '') => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = cls;
+    return node;
+  };
+  byId('network').textContent = `${data.network} / SN${data.netuid} / mechanism ${data.mechid}`;
+  byId('headline').textContent = `${quarantined} of ${checked} ${checked === 1 ? 'score' : 'scores'} held`;
+  byId('missed').textContent = missed ? `A hotkey-only check would let ${missed} held ${missed === 1 ? 'score' : 'scores'} through.` :
+    'Both checks agree on every score in this trace.';
+  byId('scope').textContent = `${frames.length} ${frames.length === 1 ? 'snapshot' : 'snapshots'} · ${data.batches.length} ${data.batches.length === 1 ? 'batch' : 'batches'}`;
+  const reasons = {slot_removed:'Slot absent', hotkey_changed:'Different hotkey', registration_changed:'New registration'};
+  const scores = [];
+  for (const batch of data.batches) {
+    const group = el('div', '', 'group');
+    const title = el('h3', '');
+    title.append(el('span', batch.id), el('span', `${block(batch.start)} → ${block(batch.end)}`));
+    group.append(title);
+    for (const score of batch.scores) {
+      const button = el('button', '', 'row score');
+      button.append(el('b', `UID ${score.uid}`), el('span', score.reward),
+        score.reason ? el('span', 'Hold', 'tag bad') : el('span', 'Keep', 'tag good'));
+      const entry = {batch, score, button};
+      button.onclick = () => selectScore(entry);
+      scores.push(entry);
+      group.append(button);
+    }
+    byId('groups').append(group);
+  }
+
+  function verdict(id, text, hold) {
+    byId(id).textContent = text;
+    byId(id).className = hold ? 'tag bad' : 'tag good';
+  }
+  function selectScore({batch, score, button}) {
+    const {start, end} = batch;
+    const {uid, first, reason, missed} = score;
+    const slot = i => frames[i].slots[uid];
+    const track = byId('track');
+    for (const row of scores) row.button.setAttribute('aria-pressed', String(row.button === button));
+    byId('selection').textContent = `UID ${uid} · Score ${score.reward}`;
+    byId('batch').textContent = `Batch ${batch.id} / ${block(start)} → ${block(end)}`;
+    const caught = reason && !missed;
+    verdict('baseline', caught ? 'Hold' : 'Pass', caught);
+    byId('endpoints').textContent = !slot(end) ? 'No miner occupies the slot at scoring.' :
+      caught ? 'The hotkeys differ at dispatch and scoring.' : 'The hotkeys match at dispatch and scoring.';
+    verdict('verdict', reason ? 'Hold' : 'Keep', reason);
+    byId('reason').textContent = reason ? `${reasons[reason]} at ${block(first)}. ${missed ? 'The hotkey check misses this.' : 'Both checks flag this score.'}` :
+      start === end ? 'Dispatch and scoring use the same snapshot.' : 'Same identity in every recorded snapshot.';
+
+    function inspect(i) {
+      const pair = slot(i);
+      const current = track.children[i - start];
+      for (const frame of track.children) frame.setAttribute('aria-pressed', String(frame === current));
+      track.scrollLeft = current.offsetLeft - track.firstChild.offsetLeft - (track.clientWidth - current.clientWidth) / 2;
+      byId('prev').disabled = i === start;
+      byId('next').disabled = i === end;
+      byId('prev').onclick = () => inspect(i - 1);
+      byId('next').onclick = () => inspect(i + 1);
+      byId('position').textContent = `BLOCK ${block(i)} · ${i - start + 1} OF ${end - start + 1}`;
+      byId('identity').textContent = pair ? `Hotkey ${pair[0]} · Registered #${pair[1]}` : `UID ${uid} absent from this roster`;
+      byId('explain').textContent = start === end ? 'No intervening snapshot to check.' :
+        i === start ? 'This is the identity the validator sent the work to.' :
+        i === first ? 'First observed difference from dispatch. Hold this score even if the original hotkey returns.' :
+        first !== null && i > first ? `The change at ${block(first)} still counts. Later snapshots cannot undo it.` :
+        'No observed identity change up to this point.';
+    }
+
+    track.replaceChildren();
+    for (let i = start; i <= end; i++) {
+      const pair = slot(i);
+      const frame = el('button', '', 'frame');
+      const phase = start === end ? 'Dispatch + score' : i === start ? 'Dispatch' : i === end ? 'Score' : 'Refresh';
+      const key = pair ? pair[0] : '';
+      const short = key.length > 10 ? key.slice(0, 4) + '…' + key.slice(-4) : key;
+      frame.append(el('small', `${phase} ${block(i)}`), el('strong', pair ? short : 'Absent'),
+        el('small', pair ? `Reg. #${pair[1]}` : 'No registration'));
+      if (i === first) frame.append(el('span', 'First change', 'tag bad'));
+      else if (i === end && missed) frame.append(el('span', 'Same hotkey', 'tag plain'));
+      else if (i === start) frame.append(el('span', 'Original', 'tag plain'));
+      else frame.append(el('span', first !== null && first < i ? 'After change' : 'Unchanged', 'tag plain'));
+      frame.onclick = () => inspect(i);
+      track.append(frame);
+    }
+    inspect(first ?? end);
+  }
+  selectScore(scores.find(row => row.score.missed) ?? scores.find(row => row.score.reason) ?? scores[0]);
+</script>
+</html>

@@ -1,0 +1,89 @@
+{
+  "benchmark_sha256": "1afa868302ff6ce41b945eaf446de183a23afdfaf3b7fcea34d6b9f8892fa372",
+  "machine": "x86_64",
+  "profiles": {
+    "churn": {
+      "batches": 2048,
+      "batches_sha256": "64cce9cc15de8f16e46600bd2aa655094a76686204ffab71f653ebaa5f06187b",
+      "checked": 131072,
+      "held": 45035,
+      "max_peak_mib": 174.71875,
+      "max_slots": 256,
+      "median_ms": 493.637926,
+      "missed_by_final_key": 31952,
+      "observations": 1024,
+      "peak_kib": [
+        178796,
+        178864,
+        178912
+      ],
+      "reasons": {
+        "hotkey_changed": 21911,
+        "keep": 86037,
+        "registration_changed": 21916,
+        "slot_removed": 1208
+      },
+      "replay_ns": [
+        478496683,
+        493637926,
+        498261192
+      ],
+      "roster_rows": 261632
+    },
+    "small": {
+      "batches": 128,
+      "batches_sha256": "6499abeec742116b3eabf1757761d20d921fe9bcab8f84e61ecf6727664fb7b6",
+      "checked": 2048,
+      "held": 623,
+      "max_peak_mib": 20.80078125,
+      "max_slots": 64,
+      "median_ms": 6.392482,
+      "missed_by_final_key": 434,
+      "observations": 64,
+      "peak_kib": [
+        21296,
+        21260,
+        21300
+      ],
+      "reasons": {
+        "hotkey_changed": 279,
+        "keep": 1425,
+        "registration_changed": 280,
+        "slot_removed": 64
+      },
+      "replay_ns": [
+        6210303,
+        6392482,
+        7246321
+      ],
+      "roster_rows": 4064
+    },
+    "stable": {
+      "batches": 2048,
+      "batches_sha256": "1421db1eb4978c1bc98ddbc08119386ca7c9e7a5e9f0c52d52a5cb97d610a5c4",
+      "checked": 131072,
+      "held": 0,
+      "max_peak_mib": 146.671875,
+      "max_slots": 256,
+      "median_ms": 338.310799,
+      "missed_by_final_key": 0,
+      "observations": 1024,
+      "peak_kib": [
+        150192,
+        150136,
+        150064
+      ],
+      "reasons": {
+        "keep": 131072
+      },
+      "replay_ns": [
+        329554602,
+        338310799,
+        339759401
+      ],
+      "roster_rows": 262144
+    }
+  },
+  "python": "3.11.2",
+  "source_sha256": "a3a362fbc0a632e0f590b7282c0503e55e8a3f66962b46e8f8fcc8126472b22a"
+}

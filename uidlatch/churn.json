@@ -1,0 +1,22 @@
+{
+  "snapshots": [
+    {"network":"synthetic", "netuid":12, "mechid":0, "block":100, "neurons":[
+      {"uid":0, "hotkey":"A", "block_at_registration":60},
+      {"uid":1, "hotkey":"B", "block_at_registration":80},
+      {"uid":2, "hotkey":"C", "block_at_registration":90}
+    ]},
+    {"network":"synthetic", "netuid":12, "mechid":0, "block":103, "neurons":[
+      {"uid":0, "hotkey":"A", "block_at_registration":60},
+      {"uid":1, "hotkey":"D", "block_at_registration":102}
+    ]},
+    {"network":"synthetic", "netuid":12, "mechid":0, "block":108, "neurons":[
+      {"uid":0, "hotkey":"A", "block_at_registration":60},
+      {"uid":1, "hotkey":"B", "block_at_registration":105},
+      {"uid":2, "hotkey":"E", "block_at_registration":107}
+    ]}
+  ],
+  "batches": [
+    {"id":"fast", "dispatch":103, "apply":103, "uids":[1], "rewards":[0.2]},
+    {"id":"slow", "dispatch":100, "apply":108, "uids":[1,0,2], "rewards":[0.9,0.4,0.8]}
+  ]
+}

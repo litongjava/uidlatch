@@ -1,0 +1,16 @@
+# Keep local traces, credentials and generated media out of the review tree.
+.env*
+.venv/
+__pycache__/
+*.pyc
+*.jsonl
+*.json
+!uidlatch-scale/comparison.json
+!uidlatch-scale/measurements.json
+*.wav
+*.mp3
+*.mp4
+!docs/walkthrough.mp4
+*.zip
+!docs/uidlatch-source.zip
+/replay.html
